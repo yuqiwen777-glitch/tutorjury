@@ -1,0 +1,40 @@
+{
+  "source": "https://raw.githubusercontent.com/kaushal0494/UnifyingAITutorEvaluation/12c258f397d6df5892c773349499f5c36b7f567c/BEA_Shared_Task_2025_Datasets/mrbench_v3_devset.json",
+  "sha256": "a395feab801de50d44b73e1e9b88f84824a1f1d92e15ae86842d90c2b6dbf33c",
+  "names": [
+    "Expert",
+    "GPT4"
+  ],
+  "matched": 300,
+  "total": 300,
+  "results": [
+    {
+      "dimension": "Mistake identification",
+      "firstYes": 225,
+      "secondYes": 282,
+      "firstOnly": 9,
+      "secondOnly": 66
+    },
+    {
+      "dimension": "Mistake location",
+      "firstYes": 197,
+      "secondYes": 250,
+      "firstOnly": 19,
+      "secondOnly": 72
+    },
+    {
+      "dimension": "Guidance",
+      "firstYes": 205,
+      "secondYes": 228,
+      "firstOnly": 47,
+      "secondOnly": 70
+    },
+    {
+      "dimension": "Actionability",
+      "firstYes": 241,
+      "secondYes": 138,
+      "firstOnly": 123,
+      "secondOnly": 20
+    }
+  ]
+}

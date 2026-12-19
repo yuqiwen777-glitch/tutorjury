@@ -1,22 +1,45 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TutorJury · 答案正确，就算教得好吗？</title>
-<style>
-*{box-sizing:border-box}body{--accent:#7642b4;margin:4vh auto;padding:0 5%;max-width:980px;background:#f6f6f1;color:#202734;font:17px/1.65 system-ui,sans-serif}
-header{display:flex;justify-content:space-between;border-bottom:1px solid #ccd0ce;padding-bottom:14px;color:var(--accent);font-weight:750}
-a,b{color:var(--accent)}h1{font-size:clamp(28px,4vw,44px);line-height:1.25;margin:42px 0 12px}h2{font-size:22px;margin:0}
-.row,#out{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
-#out{grid-template-columns:minmax(0,1fr)}
-label,small{display:block;font-size:15px;color:#495263;margin:15px 0}
-input,textarea,section,button{font:inherit;border-radius:12px;padding:14px;border:1px solid #d9dedc;background:white;width:100%;overflow-wrap:anywhere}
-textarea{min-height:95px}input,textarea{display:block;margin-top:6px}
-button{background:var(--accent);color:white;width:auto;text-align:left;padding:11px 20px;cursor:pointer;margin:5px 0}button:hover{filter:brightness(1.2)}
-#export{color:var(--accent);background:transparent;margin:20px 0}
-.bar{background:#ecefea;border-radius:6px;overflow:hidden}i{height:10px;display:block;background:var(--accent)}b{float:right}#note{font-weight:700}
-</style>
-<header>TutorJury<a href="https://github.com/yuqiwen777-glitch/tutorjury">GitHub ↗</a></header>
-<main><h1>答案正确，就算教得好吗？</h1><p>盲选更符合学生需求的回复。完成一轮后查看策略与理由。可导入自己的回答对。</p>
-<label>导入 JSON 题库<input type=file id=file accept=".json"></label><button id=reset>重新随机排序</button>
-<p id="note" aria-live="polite"></p><div id="out"></div>
-<button id="export">导出 JSON ↓</button><small>内置题目与回复为手写示例。每题独立随机交换位置。结果只反映本轮个人偏好。</small></main>
-<script src="core.js"></script><script src="app.js"></script></html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>TutorJury · AI 教学评测工作台</title>
+  <link rel="stylesheet" href="style.css?v=2" />
+  <body>
+    <header>
+      <div class="wrap">
+        <b class="brand"
+          ><svg width="32" height="32" viewBox="0 0 32 32">
+            <rect width="32" height="32" rx="9" fill="#bbf5db" />
+            <path
+              d="M7 9h18M12 14h9v6q0 6-8 3"
+              stroke="#123c36"
+              fill="none"
+              stroke-width="3"
+            /></svg
+          >TutorJury</b
+        >
+        <nav>
+          <button data-go="review">盲评工作台</button
+          ><button data-go="library">数据集</button
+          ><button data-go="report">分析报告</button>
+        </nav>
+        <a href="https://github.com/yuqiwen777-glitch/tutorjury">GitHub ↗</a>
+      </div>
+    </header>
+    <div class="wrap">
+      <div id="status"></div>
+      <main id="view"></main>
+      <footer>
+        本地工作区 · 请使用脱敏数据，定期导出备份。<a
+          href="https://aclanthology.org/2025.naacl-long.57/"
+          >评估框架 ↗</a
+        >
+      </footer>
+    </div>
+    <div id="msg" role="status"></div>
+    <script src="core.js?v=2"></script>
+    <script src="demo.js?v=2"></script>
+    <script src="app.js?v=2"></script>
+  </body>
+</html>
