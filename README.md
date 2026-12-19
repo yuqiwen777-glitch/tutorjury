@@ -64,3 +64,7 @@ Open http://127.0.0.1:8080. For an optional end-to-end smoke test, install playw
 ## Sources & scope
 
 Inspired by [LangSmith pairwise evaluation](https://docs.langchain.com/langsmith/evaluation-types) and the [NAACL 2025 pedagogical taxonomy](https://aclanthology.org/2025.naacl-long.57/). This project uses four fields from the **BEA 2025 development file**, separate from the original paper’s eight-dimensional experiment. Source labels are preserved as published. See [results.json](results.json) for the pinned source and checksum. Upstream data remains subject to its own terms and is not bundled. Built with AI coding assistance.
+ 
+## 分歧裁决
+
+合并独立评审包后，在分析报告选择「待裁决」，展开题目并记录最终选择和证据。裁决与原票分开保存，不改变偏好统计。全员 CSV 的 adjudication、rationale、adjudicated_at 按题重复，汇总时按 ID 去重。个人包不含裁决，请另存 CSV。该题有新投票或重新提交后，需要重新裁决。

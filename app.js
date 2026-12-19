@@ -186,7 +186,15 @@ function report() {
  )}
  ${refs.length ? chart("参考标注 · 与我配对", rates(matched.map(({ g, h }) => g.map((a, k) => a.map((v, j) => (h[k][j] < 0 ? -1 : v)))))) : chart("全部评审", rates(all.map((v) => v.ratings)))}</div>
  ${refs.length ? `<details><summary>查看完整配对集的原始标注（${refs.length} 题）</summary>${chart("全量参考 · 不代表本轮投票", rates(refs))}</details>` : ""}
- <section><div class="row between"><h2>逐题复盘</h2><select id="filter"><option value="all">所有已评</option><option value="conflict">仅分歧</option><option value="bad">含均不可用</option></select></div><div id="cases">${cases("all")}</div></section>`;
+ <section><div class="row between"><h2>逐题复盘</h2><select id="filter"><option value="all">所有已评</option><option value="pending">待裁决</option><option value="resolved">已裁决</option><option value="conflict">仅分歧</option><option value="bad">含均不可用</option></select></div><div id="cases">${cases("all")}</div></section>`;
+}
+function rulingForm(i) {
+  const record = state.rulings?.[i];
+  const names = [...data().names, "平局", "均不可用"];
+  return `<section><h3>分歧裁决</h3><p class="sub">保留原票。重新提交本题或合并新增本题投票时，需要重新裁决。</p>
+ <select id="ruling${i}" aria-label="最终结论">${names.map((x, k) => `<option value="${k}" ${record?.win === k ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
+ <textarea id="reason${i}" placeholder="写明具体证据与选择理由" maxlength="1200">${esc(record?.reason || "")}</textarea>
+ <button data-rule="${i}" class="primary">保存裁决</button> ${record ? '<button data-undo="' + i + '">撤销裁决</button>' : ""}</section>`;
 }
 function cases(filter) {
   const lines = data()
@@ -195,11 +203,14 @@ function cases(filter) {
       const wins = reviewers.map((p) => p.votes[i].win);
       if (
         !wins.length ||
+        (filter === "pending" &&
+          (new Set(wins).size < 2 || state.rulings?.[i])) ||
+        (filter === "resolved" && !state.rulings?.[i]) ||
         (filter === "conflict" && new Set(wins).size < 2) ||
         (filter === "bad" && !wins.includes(3))
       )
         return "";
-      return `<details><summary>#${i + 1}　${esc(r.q.slice(0, 55))}…　${new Set(wins).size > 1 ? "⚑ 分歧" : ""}</summary><p class="answer">${esc(r.q)}</p>
+      return `<details><summary>#${i + 1}　${esc(r.q.slice(0, 55))}…　${new Set(wins).size > 1 ? (state.rulings?.[i] ? "✓ 已裁决" : "⚑ 分歧") : ""}</summary><p class="answer">${esc(r.q)}</p>
  ${data()
    .names.map(
      (n, k) =>
@@ -208,7 +219,7 @@ function cases(filter) {
    .join("")}
  <p>${esc(r.ref)}</p>
  ${reviewers.map((p) => `<p>#${esc(p.user)} → ${esc([...data().names, "平局", "均不可用"][p.votes[i].win])}　${esc(p.votes[i].note)}</p>`).join("")}
- <button data-open="${i}">返回本题</button></details>`;
+ ${new Set(wins).size > 1 ? rulingForm(i) : ""}<button data-open="${i}">返回本题</button></details>`;
     })
     .join("");
   return lines || "<small>暂无符合条件的记录</small>";
@@ -217,6 +228,9 @@ function csv() {
   const rows = [
     [
       "id",
+      "adjudication",
+      "rationale",
+      "adjudicated_at",
       "reviewer",
       "left",
       "winner",
@@ -233,6 +247,11 @@ function csv() {
       const r = data().items[i];
       rows.push([
         r.id,
+        state.rulings?.[i]
+          ? [...data().names, "tie", "both_bad"][state.rulings[i].win]
+          : "",
+        state.rulings?.[i]?.reason || "",
+        state.rulings?.[i]?.date || "",
         p.user,
         data().names[p.flip[i]],
         [...data().names, "tie", "both_bad"][v.win],
@@ -280,6 +299,7 @@ function advance() {
 function submit() {
   const v = draft();
   if (v.win === null) return notify("请先选择总体偏好");
+  delete state.rulings?.[state.index];
   mine().votes[state.index] = structuredClone(v);
   advance();
 }
@@ -335,6 +355,10 @@ document.addEventListener("change", async (e) => {
     if (el.id === "merge") {
       let panel = state.panel;
       for (const f of el.files) panel = join(panel, await read(f));
+      for (const reviewer of panel.slice(state.panel.length))
+        reviewer.votes.forEach((v, i) => {
+          if (v) delete state.rulings?.[i];
+        });
       state.panel = panel;
       render();
       notify("已合并");
@@ -358,6 +382,24 @@ document.addEventListener("click", async (e) => {
       )
         return;
       render(go);
+      return;
+    }
+    if (b.dataset.rule !== undefined || b.dataset.undo !== undefined) {
+      const i = Number(b.dataset.rule ?? b.dataset.undo);
+      state.rulings ??= {};
+      if (b.dataset.undo !== undefined) delete state.rulings[i];
+      else {
+        const reason = $("reason" + i).value.trim();
+        if (!reason) return notify("请先填写裁决依据");
+        state.rulings[i] = {
+          win: +$("ruling" + i).value,
+          reason,
+          date: new Date().toISOString(),
+        };
+      }
+      save();
+      $("cases").innerHTML = cases($("filter").value);
+      notify("已更新，原始投票保持不变");
       return;
     }
     if (open !== undefined) return move(+open);
